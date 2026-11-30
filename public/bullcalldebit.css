@@ -1,0 +1,26 @@
+/* Bull call debit spread page: two day tiles per trade (entry, exit), chain table below, overview of all trades. */
+.dtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:640px}
+.dtwo .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding-left:4px}
+table.sv.chain{table-layout:auto;width:auto;min-width:520px}
+table.sv.chain tr.pk td{background:var(--accent-soft);font-weight:600}
+table.sv.chain tr.pk td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.sv.ov{table-layout:auto}
+table.sv.ov tr{cursor:pointer}
+table.sv.ov tr.cur td{background:var(--accent-soft)}
+.st{font-family:var(--sans);font-size:11.5px;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.st.ok{background:var(--ok-soft);color:var(--ok)}
+.st.need{background:var(--bad-soft);color:var(--bad)}
+.st.open{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.needbox{border-left:3px solid var(--bad);background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:8px 10px;font-size:13px}
+.res{display:flex;gap:6px 22px;flex-wrap:wrap;font-family:var(--mono);font-size:13px;align-items:baseline}
+.res .lb{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+/* same spacing as the Calendar page: 6 px between the day label and its tile; the tile fills its column */
+.dtwo>div{display:grid;gap:6px;align-content:start}
+.dtwo .dt{width:100%}
+/* entry/exit tiles exactly as wide as a Calendar day tile: same 5-column grid, same 6 px gap */
+.dtwo{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none}
+
+/* lowest strike that must be visible in ONE (open strike − 15), as a big number */
+.lowbox{display:flex;align-items:baseline;gap:14px;margin-top:10px;padding:8px 14px;border:2px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
+.lowbox b{font:700 44px/1 var(--mono);color:var(--accent)}
+.lowbox .lb{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}

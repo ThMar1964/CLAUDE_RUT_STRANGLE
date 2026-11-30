@@ -1,0 +1,14 @@
+{
+  "name": "rut-strangle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RUT Strangle: drives and reads the OptionNET Explorer window (screen capture + OCR) to collect RUT option prices for the short strangle / iron condor backtest (local website, SQLite). Duplicated from SPY Backtests 2026-11-30.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --use-system-ca --no-warnings server.js",
+    "check": "node --check server.js && node --check lib/db.js && node --check lib/paths.js && node --check lib/trades.js && node --check lib/csv.js && node --check public/app.js && node --check public/autotest.js && node --check public/columns.js && node --check public/one_link.js && node --check public/ocr_read.js && node --check scripts/backup_db.js && node --check scripts/data/daily_fetch.js && node --check scripts/data/hilo_fetch.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

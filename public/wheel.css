@@ -1,0 +1,103 @@
+/* Wheel page, step 1: one ATM put per month, typed in from ONE. Big numbers, keyboard first. */
+.wmain{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;padding-top:16px;padding-bottom:24px;align-items:start}
+.wlist{position:sticky;top:73px;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;max-height:calc(100vh - 89px)}
+.whead{padding:10px 12px;border-bottom:1px solid var(--line)}
+.whead h2{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline}
+.hint{font-size:12px;color:var(--muted);font-weight:500}
+.wbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--ok);width:0}
+.wrows{overflow:auto;padding:4px 0}
+.wrows .yr{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);padding:8px 12px 2px}
+.wrows .r{display:grid;grid-template-columns:12px 78px 44px 1fr;gap:8px;align-items:center;padding:3px 12px;cursor:pointer;font-size:13px}
+.wrows .r:hover{background:var(--bg)}
+.wrows .r.cur{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.wrows .r .k{font-family:var(--mono);color:var(--muted)}
+.wrows .r .px{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.wd{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}
+.wd.ok{background:var(--ok);border-color:var(--ok)}
+.wd.as{background:var(--bad);border-color:var(--bad)}
+
+.wcap{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;display:grid;gap:16px}
+.wtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wtop .step{font-size:13px;color:var(--muted)}
+.spacer{flex:1}
+.lb{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.wset{display:flex;gap:40px;flex-wrap:wrap;align-items:end}
+.wset .big{font:700 34px/1.15 var(--mono);color:var(--ink)}
+.wset .mid{font:600 22px/1.2 var(--mono);color:var(--ink)}
+.wset .mid small,.wset .big small{font-size:.6em;color:var(--muted);font-weight:500}
+
+.watm{border:2px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 18px;display:grid;gap:4px;justify-items:start}
+.krow{display:flex;align-items:center;gap:18px}
+.krow b{font:800 96px/1 var(--mono);color:var(--accent);min-width:3.2ch;text-align:center}
+.kb{font-size:26px;width:46px;height:46px;justify-content:center;padding:0;border-radius:50%;border-color:var(--accent);color:var(--accent)}
+.ksrc{font-size:13px;color:var(--muted)}
+.ksrc .chg{color:var(--warn);font-weight:600}
+
+.wform{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.wform label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.wform .opt{font-weight:400}
+.wform input{font:600 24px/1.2 var(--mono);width:140px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.wform #spy{width:170px}
+.wform input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.midv{display:grid;gap:4px;padding-bottom:6px}
+.midv b{font:600 24px/1.2 var(--mono)}
+.wform button.pri{font-size:16px;padding:10px 18px}
+.checks:empty{display:none}
+.checks{display:grid;gap:4px}
+.checks div{border-radius:6px;padding:6px 10px;font-size:13px}
+.checks .warn{background:var(--warn-soft);color:var(--warn)}
+.checks .bad{background:var(--bad-soft);color:var(--bad)}
+.wsaved{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center}
+.wsaved b{color:var(--ink);font-family:var(--mono)}
+.wsaved .as{color:var(--bad);font-weight:600}
+.wsaved .ok{color:var(--ok);font-weight:600}
+
+#msg.msgbar{position:fixed;top:62px;right:20px;left:auto;margin:0;width:auto;max-width:min(560px,calc(100vw - 40px));padding:10px 14px;z-index:30;box-shadow:0 10px 30px rgba(16,32,29,.22);border:1px solid currentColor;border-radius:8px}
+@keyframes wglow{0%{background:#fde68a}100%{background:var(--card)}}
+.wcap.glow{animation:wglow 1.2s ease-out}
+@media (prefers-reduced-motion:reduce){.wcap.glow{animation:none}}
+
+.embed header.bar{display:none}
+.embed .wlist{top:16px;max-height:calc(100vh - 32px)}
+.embed #msg.msgbar{top:10px}
+@media (max-width:820px){.wmain{grid-template-columns:1fr}.wlist{position:static;max-height:260px}.krow b{font-size:64px}}
+
+.pagelink{font-size:12px;color:var(--accent);text-decoration:none;padding:3px 6px}
+.pagelink:hover{text-decoration:underline}
+#share.attn{border-color:var(--bad);color:var(--bad)}
+.readout:empty{display:none}
+.readout{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.readout img{height:22px;border:1px solid var(--line);border-radius:3px;background:#fff}
+.readout .it{display:inline-flex;gap:6px;align-items:center}
+
+/* strike is only a guess (Yahoo open 09:30) until SPY Last from ONE is known */
+.krow b.guess{color:var(--muted);opacity:.55}
+.ktag:empty{display:none}
+.ktag{margin-left:8px;font-size:11px;letter-spacing:.04em;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:1px 8px;text-transform:none}
+
+/* step 2: calls */
+.wtop .toggle button{font-size:13px;font-weight:600}
+.callmode #putBox,.callmode .wform label,.callmode .wform .midv{display:none}
+.callmode .wform{justify-content:flex-start}
+.wcall .crange{display:flex;align-items:baseline;gap:22px}
+.wcall .crange b{font:800 88px/1 var(--mono);color:var(--accent)}
+.wcall .crange span{font-size:22px;color:var(--muted);font-weight:600}
+.wcall .scr{margin-left:8px;font-size:12px;letter-spacing:.03em;text-transform:none;color:var(--muted)}
+.wcall .scr.multi{font:800 26px/1 var(--sans);color:#fff;background:var(--bad);border-radius:8px;padding:4px 12px;margin-left:12px;vertical-align:middle;display:inline-block}
+.cks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ck{font:600 14px/1 var(--mono);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 8px}
+.ck.got{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.ck.atm{box-shadow:inset 0 0 0 2px var(--accent)}
+.cknote{font-size:12px;color:var(--muted);margin-left:6px}
+.wd.half{border-color:var(--ok);background:linear-gradient(90deg,var(--ok) 50%,transparent 50%)}
+.wrows .ns{font-family:var(--sans);font-size:11px;color:#fff;background:var(--bad);border-radius:999px;padding:1px 7px}
+
+.wrows .r{grid-template-columns:12px 78px minmax(0,1fr) auto}
+.wrows .r .k{white-space:nowrap}
+.cknote.big{font-size:13px;color:var(--ink)}
+.cks{flex-direction:column;align-items:flex-start;gap:4px}
+
+/* call tile: captured but strikes still missing (Thomas: cyan) */
+.wcall.missing{background:#cffafe;border-color:#06b6d4}
+.wcall.missing .crange b{color:#0e7490}

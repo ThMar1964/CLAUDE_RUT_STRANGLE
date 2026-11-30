@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPY Calendar</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/calendar.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1><img src="/favicon.png" alt="" width="22" height="22"> SPY Calendar <span class="ver" id="ver" title="App version"></span></h1>
+    <select class="skin" id="skin" title="Colour theme" aria-label="Colour theme"><option value="">Emerald</option><option value="teal">Teal</option><option value="amber">Amber</option><option value="slate">Slate blue</option><option value="graphite">Graphite</option><option value="plum">Plum</option></select>
+    <div class="chips" id="chips"></div>
+    <nav class="pages" aria-label="Pages"><a href="/calendar.html" class="on" title="Calendar spreads:&#10;7 strikes per day">Calendar</a><a href="/bullcalldebit.html" class="" title="Bull call debit spread:&#10;entry and exit per trade">Bull Call Spread</a><a href="/wheel.html" title="Wheel:&#10;step 1 = ATM put per month">Wheel</a></nav>
+    <nav class="idx">
+      <a data-j="t-cap">Capture</a><a data-j="t-calv">Calendar</a><a data-j="t-screen">ONE window</a>
+    </nav>
+  </div>
+</header>
+<div id="msg" class="msgbar" hidden></div>
+
+<main class="wrap">
+  <aside class="panel list">
+    <div class="head">
+      <h2><span>Trades</span><span class="hint" id="cnt"></span></h2>
+      <input id="q" type="search" placeholder="Find entry date, e.g. 2024-09" aria-label="Find trade">
+      <div class="pfil" id="pf" role="group" aria-label="Filter by % chip"></div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </aside>
+
+  <div class="tiles">
+    <details class="tile panel" id="t-cap" open>
+      <summary>Capture <span class="sub" id="capSub"></span></summary>
+      <div class="body">
+        <div id="facts"></div>
+        <div class="row">
+          <button id="share">Share ONE window</button>
+          <button class="pri" id="capBtn" title="Read the ONE window for the selected day:&#10;7 strikes, both expiries.&#10;&#10;Shortcut: Space">Capture day</button>
+          <span class="hint">Jump</span>
+          <div class="toggle" role="group" aria-label="Jump" id="jumpT">
+            <button data-jump="daily" title="Next trading day.">Daily</button><button data-jump="weekly" id="jW" title="Last trading day of the next week.&#10;&#10;Off in the last trading week&#10;before the short expiry:&#10;there it is daily only.">Weekly</button>
+          </div>
+          <button class="small" id="dPrev" title="Previous trading day">◂ Day</button><button class="small" id="dNext" title="Next day by the jump setting">Next ▸</button>
+          <span class="hint">Below ATM</span>
+          <div class="toggle" role="group" aria-label="Rows below ATM" id="belowT">
+            <button data-below="1" title="Show ATM−5 … ATM−15.">Show</button><button data-below="0" title="Hide ATM−5 … ATM−15.&#10;&#10;Display only: checks and&#10;completeness still count them.">Hide</button>
+          </div>
+          <span class="hint">Price basis</span>
+          <div class="toggle" role="group" aria-label="Price basis" id="basisT">
+            <button data-basis="ba" title="Buy at ask, sell at bid.&#10;Worst case.">Bid/ask</button><button data-basis="mm" title="Buy halfway mid–ask,&#10;sell halfway bid–mid.">Mid-Mid</button><button data-basis="mid" title="Mid prices.&#10;Best case (= ONE).">Mid</button>
+          </div>
+        </div>
+        <div class="hint" id="capHint"></div>
+      </div>
+    </details>
+
+    <details class="tile panel" id="t-calv" open>
+      <summary>Calendar <span class="sub" id="calSub"></span></summary>
+      <div class="body">
+        <div class="legend" id="legend"></div>
+        <div id="cal"></div>
+      </div>
+    </details>
+
+    <details class="tile panel" id="t-screen">
+      <summary>ONE window <span class="sub" id="scrSub"></span></summary>
+      <div class="body">
+        <div class="row">
+          <button class="small" id="zonesBtn" title="Show the OCR frames&#10;on the ONE window.">Show frames</button>
+          <div class="toggle" role="group" aria-label="Zoom" id="zoomT" title="Zoom into the window.&#10;&#10;Scroll bars appear&#10;when zoomed."><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button></div>
+          <button class="small" id="testBtn" title="Read every frame once&#10;and show the raw result.&#10;&#10;Nothing is saved.">Test read</button>
+          <a class="pagelink" data-frames="call" target="_top" href="/index.html?frames#t-cal" title="Opens the Frames tab on Calls.&#10;&#10;Grab frame, move the frames.&#10;Saved at once; this page uses&#10;them after F5.">Adjust frames ▸</a>
+          <span class="hint" id="zoneInfo"></span>
+        </div>
+        <div id="testOut"></div>
+        <div class="stage" id="stage">
+          <div class="zoomer" id="zoomer"><video id="vid" muted playsinline hidden></video><div class="overlay" id="overlay"></div></div>
+          <div class="ph" id="ph">Press “Share ONE window” and pick the OptionNET Explorer window.<br>The page sees only that window.</div>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="/ocr_template_data.js"></script>
+<script src="/ocr_template_match.js"></script>
+<script src="/ocr_read.js"></script>
+<script src="/one_link.js"></script>
+<script src="/calendar.js"></script>
+</body>
+</html>

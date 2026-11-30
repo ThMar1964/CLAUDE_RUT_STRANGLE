@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPY Bull Call Debit</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/calendar.css">
+<link rel="stylesheet" href="/bullcalldebit.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1><img src="/favicon.png" alt="" width="22" height="22"> SPY Bull Call Debit <span class="ver" id="ver" title="App version"></span></h1>
+    <select class="skin" id="skin" title="Colour theme" aria-label="Colour theme"><option value="">Emerald</option><option value="teal">Teal</option><option value="amber">Amber</option><option value="slate">Slate blue</option><option value="graphite">Graphite</option><option value="plum">Plum</option></select>
+    <div class="chips" id="chips"></div>
+    <nav class="pages" aria-label="Pages"><a href="/calendar.html" class="" title="Calendar spreads:&#10;7 strikes per day">Calendar</a><a href="/bullcalldebit.html" class="on" title="Bull call debit spread:&#10;entry and exit per trade">Bull Call Spread</a><a href="/wheel.html" title="Wheel:&#10;step 1 = ATM put per month">Wheel</a></nav>
+    <nav class="idx">
+      <a data-j="t-cap">Capture</a><a data-j="t-ov">Overview</a><a data-j="t-trade">Trade</a><a data-j="t-screen">ONE window</a>
+    </nav>
+  </div>
+</header>
+<div id="msg" class="msgbar" hidden></div>
+
+<main class="wrap">
+  <aside class="panel list">
+    <div class="head">
+      <h2><span>Trades</span><span class="hint" id="cnt"></span></h2>
+      <input id="q" type="search" placeholder="Find entry date, e.g. 2024-09" aria-label="Find trade">
+    </div>
+    <div class="rows" id="rows"></div>
+  </aside>
+
+  <div class="tiles">
+    <details class="tile panel" id="t-cap" open>
+      <summary>Capture</summary>
+      <div class="body">
+        <div id="facts"></div>
+        <div class="row">
+          <button id="share">Share ONE window</button>
+          <button class="pri" id="capBtn" title="Read the ONE window for the selected day.&#10;&#10;Shortcut: Space">Read ONE</button>
+          <span class="hint">Price basis</span>
+          <div class="toggle" role="group" aria-label="Price basis" id="basisT">
+            <button data-basis="ba" title="Buy at ask, sell at bid.&#10;Worst case.">Bid/ask</button><button data-basis="mm" title="Halfway mid–ask / bid–mid.">Mid-Mid</button><button data-basis="mid" title="Mid prices.&#10;Best case (= ONE).">Mid</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="tile panel" id="t-trade" open>
+      <summary>Trade <span class="sub" id="trSub"></span></summary>
+      <div class="body"><div id="trade"></div></div>
+    </details>
+
+    <details class="tile panel" id="t-ov" open>
+      <summary>Overview <span class="sub" id="ovSub"></span></summary>
+      <div class="body"><div class="scroll"><table class="sv ov" id="ov"></table></div></div>
+    </details>
+
+    <details class="tile panel" id="t-screen">
+      <summary>ONE window <span class="sub" id="scrSub"></span></summary>
+      <div class="body">
+        <div class="stage" id="stage">
+          <div class="zoomer" id="zoomer"><video id="vid" muted playsinline hidden></video></div>
+          <div class="ph" id="ph">Press “Share ONE window” and pick the OptionNET Explorer window.<br>The page sees only that window.</div>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="/ocr_template_data.js"></script>
+<script src="/ocr_template_match.js"></script>
+<script src="/ocr_read.js"></script>
+<script src="/one_link.js"></script>
+<script src="/bullcalldebit.js"></script>
+</body>
+</html>

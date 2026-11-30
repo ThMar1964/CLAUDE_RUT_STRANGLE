@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPY Wheel</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/wheel.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1><img src="/favicon.png" alt="" width="22" height="22"> SPY Wheel <span class="ver" id="ver" title="App version"></span></h1>
+    <select class="skin" id="skin" title="Colour theme" aria-label="Colour theme"><option value="">Emerald</option><option value="teal">Teal</option><option value="amber">Amber</option><option value="slate">Slate blue</option><option value="graphite">Graphite</option><option value="plum">Plum</option></select>
+    <nav class="pages" aria-label="Pages"><a href="/calendar.html" title="Calendar spreads:&#10;7 strikes per day">Calendar</a><a href="/bullcalldebit.html" title="Bull call debit spread:&#10;entry and exit per trade">Bull Call Spread</a><a href="/wheel.html" class="on" title="Wheel:&#10;step 1 = ATM put per month">Wheel</a></nav>
+  </div>
+</header>
+<div id="msg" class="msgbar" hidden></div>
+
+<main class="wrap wmain">
+  <aside class="wlist">
+    <div class="whead">
+      <h2>Months <span class="hint" id="cnt"></span></h2>
+      <div class="wbar" id="bar" title="Captured puts"><i id="barIn"></i></div>
+    </div>
+    <div class="wrows" id="rows"></div>
+  </aside>
+
+  <section class="wcap" id="cap" aria-live="polite">
+    <div class="wtop">
+      <div class="toggle" role="group" aria-label="Step" id="stepT" title="Step 1: the ATM put of every month.&#10;Step 2: the calls any start month can need."><button data-step="put">1 · Puts</button><button data-step="call">2 · Calls</button></div>
+      <span class="step" id="step"></span>
+      <span class="spacer"></span>
+      <button id="share" title="Pick the OptionNET Explorer window.&#10;The page sees only that window.">Share ONE window</button>
+      <a class="pagelink" id="adj" data-frames="put" target="_top" href="/index.html?frames#t-cal-put" title="Opens the Frames tab on Puts.&#10;&#10;Put frames are stored apart&#10;from the call frames.">Adjust put frames ▸</a>
+      <button id="prev" title="Previous month&#10;&#10;Shortcut: Ctrl+←">◂ Back</button>
+      <button id="skip" title="Next month without saving&#10;&#10;Shortcut: Ctrl+→">Skip ▸</button>
+      <button id="nextMiss" title="Oldest month without a put">Next missing ▸▸</button>
+    </div>
+
+    <div class="wset">
+      <div>
+        <div class="lb">Set ONE to</div>
+        <div class="big" id="day"></div>
+      </div>
+      <div>
+        <div class="lb" id="expLb">Put expiry</div>
+        <div class="mid" id="exp"></div>
+      </div>
+    </div>
+
+    <div class="watm" id="putBox">
+      <div class="lb">ATM put strike <span class="ktag" id="kTag"></span></div>
+      <div class="krow">
+        <button class="kb" id="kDown" title="Strike −1&#10;&#10;Shortcut: ↓">−</button>
+        <b id="k"></b>
+        <button class="kb" id="kUp" title="Strike +1&#10;&#10;Shortcut: ↑">+</button>
+      </div>
+      <div class="ksrc" id="ksrc"></div>
+    </div>
+
+    <div class="watm wcall" id="callBox" hidden>
+      <div class="lb">Strikes to have on screen <span class="scr" id="scrN"></span></div>
+      <div class="crange"><b id="cLo"></b><span id="cTo">to</span><b id="cHi"></b></div>
+      <div class="cks" id="cKs"></div>
+    </div>
+
+    <form class="wform" id="form" autocomplete="off">
+      <label title="Optional. SPY Last at 09:45 from ONE&#10;sets the ATM strike (rounded).&#10;Capture &amp; next fills it.">SPY Last 09:45<input id="spy" inputmode="decimal" placeholder="from ONE"></label>
+      <label>Put bid<input id="bid" inputmode="decimal" required></label>
+      <label>Put ask<input id="ask" inputmode="decimal" required></label>
+      <div class="midv"><span class="lb">Mid</span><b id="mid">–</b></div>
+      <button class="pri" id="read" type="button" title="Reads the put screen of ONE:&#10;date, time, ticker, put chains,&#10;SPY Last and every put price.&#10;&#10;All clean = saved, next month.&#10;Something to look at = it stops;&#10;fix the value, then Enter.&#10;&#10;Shortcut: Space">Capture &amp; next ▸</button>
+    </form>
+    <div class="checks" id="checks"></div>
+
+    <div class="readout" id="readout"></div>
+    <div class="wsaved" id="saved"></div>
+  </section>
+</main>
+
+<video id="vid" muted playsinline hidden></video>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="/ocr_template_data.js"></script>
+<script src="/ocr_template_match.js"></script>
+<script src="/ocr_read.js"></script>
+<script src="/one_link.js"></script>
+<script src="/wheel.js"></script>
+<script src="/wheel_read.js"></script>
+<script src="/wheel_calls.js"></script>
+</body>
+</html>

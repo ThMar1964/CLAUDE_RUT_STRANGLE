@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUT Strangle</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<style>
+/* Frame page: one header with the page switch and ONE share; Calendar and Bull Call load once below and stay loaded,
+   so switching keeps the shared ONE window. */
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+header.bar{position:static;flex:none}
+nav.pages button{font:600 13px var(--sans);border:0;border-radius:0;background:none;color:var(--accent);padding:4px 14px;cursor:pointer}
+nav.pages button+button{border-left:1px solid var(--accent)}
+nav.pages button.on{background:var(--accent);color:var(--accent-ink)}
+nav.pages button:not(.on):hover{background:var(--accent-soft)}
+.frames{flex:1;position:relative;min-height:0}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.frames iframe[hidden]{display:none}
+#share{margin-left:auto}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1><img src="/favicon.png" alt="" width="22" height="22"> RUT Strangle <span class="ver" id="ver" title="App version"></span></h1>
+    <select class="skin" id="skin" title="Colour theme" aria-label="Colour theme"><option value="">Emerald</option><option value="teal">Teal</option><option value="amber">Amber</option><option value="slate">Slate blue</option><option value="graphite">Graphite</option><option value="plum">Plum</option></select>
+    <div class="chips" id="chips"></div>
+    <nav class="pages" aria-label="Pages"><button data-page="frm" title="Frames:&#10;OCR frames for the RUT put screen&#10;(and the call screen, stored apart)">Frames</button><button data-page="atk" title="Auto capture:&#10;the app drives ONE&#10;(date, time, chains, scroll)">Auto capture</button></nav>
+    <button id="share">Share ONE window</button>
+  </div>
+</header>
+<div class="frames">
+  <iframe id="f-frm" src="/index.html?frames" title="Frames" hidden></iframe>
+  <iframe id="f-atk" src="/autotest.html" title="Auto capture"></iframe>
+</div>
+<script>
+'use strict';
+// The one ONE-window connection. Both pages read it through one_link.js (window.parent.ONE).
+const ONE = window.ONE = {
+  stream: null, fns: [],
+  on(fn) { this.fns.push(fn); fn(this.stream); },
+  tell() { this.fns.forEach(fn => { try { fn(this.stream); } catch (e) { /* a page reloading */ } }); render(); },
+  async share() {
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; return this.tell(); }
+    try {
+      this.stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'window' }, audio: false });
+      this.stream.getVideoTracks()[0].addEventListener('ended', () => { this.stream = null; this.tell(); });
+    } catch (e) { this.stream = null; }
+    this.tell();
+  },
+};
+const $ = id => document.getElementById(id);
+// RUT Strangle: only Frames + Auto capture; the SPY pages (calendar, bull call, wheel) stay in public/ but are not shown.
+const FR = { frm: $('f-frm'), atk: $('f-atk') };
+// "Adjust frames" links in the pages: open the Frames tab on the right set (calls / puts).
+window.showFrames = set => { show('frm'); try { FR.frm.contentWindow.framesSet(set); } catch (e) { /* still loading */ } };
+let page = 'atk';
+try { const p = location.hash.slice(1) || localStorage.getItem('spycal.page'); if (FR[p]) page = p; } catch {}
+function show(p) {
+  page = p; Object.entries(FR).forEach(([k, f]) => { f.hidden = k !== p; });
+  try { localStorage.setItem('spycal.page', p); history.replaceState(null, '', '#' + p); } catch {}
+  render(); try { FR[p].contentWindow.focus(); } catch {}
+  try { const w = FR[p].contentWindow; if (w.reloadZones) w.reloadZones(); } catch {}  // frames just changed on the Frames tab
+}
+function render() {
+  document.querySelectorAll('nav.pages [data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === page));
+  $('share').textContent = ONE.stream ? 'Stop sharing' : 'Share ONE window';
+  $('share').classList.toggle('attn', !ONE.stream);
+  $('chips').innerHTML = `<span class="chip ${ONE.stream ? 'ok' : 'bad'}">${ONE.stream ? 'ONE window shared' : 'ONE window not shared'}</span>`;
+}
+document.querySelector('nav.pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) show(b.dataset.page); });
+$('share').addEventListener('click', () => ONE.share());
+// Colour theme: same stored choice as every page; applied here and inside both pages at once.
+function setSkin(v) {
+  for (const d of [document, ...Object.values(FR).map(f => { try { return f.contentDocument; } catch { return null; } })]) {
+    if (!d) continue; if (v) d.documentElement.dataset.skin = v; else delete d.documentElement.dataset.skin;
+  }
+  try { localStorage.setItem('spycal.skin', v); } catch {}
+}
+try { let v = localStorage.getItem('spycal.skin') || ''; $('skin').value = v; setSkin(v); } catch {}
+$('skin').addEventListener('change', e => setSkin(e.target.value));
+fetch('/api/state').then(r => r.json()).then(s => { $('ver').textContent = 'v' + s.version; }).catch(() => {});
+show(page);
+</script>
+</body>
+</html>

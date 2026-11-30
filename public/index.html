@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPY Calendar</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1><img src="/favicon.png" alt="" width="22" height="22"> SPY Calendar <span class="ver" id="ver" title="App version"></span></h1>
+    <select class="skin" id="skin" title="Colour theme" aria-label="Colour theme"><option value="">Emerald</option><option value="teal">Teal</option><option value="amber">Amber</option><option value="slate">Slate blue</option><option value="graphite">Graphite</option><option value="plum">Plum</option></select>
+    <div class="chips" id="chips"></div>
+    <nav class="pages" aria-label="Pages"><a href="/calendar.html" class="" title="Calendar spreads:&#10;7 strikes per day">Calendar</a><a href="/bullcalldebit.html" class="" title="Bull call debit spread:&#10;entry and exit per trade">Bull Call Spread</a><a href="/wheel.html" title="Wheel:&#10;step 1 = ATM put per month">Wheel</a></nav>
+    <nav class="idx" id="idx">
+      <a data-j="t-capture">Capture</a><a data-j="t-screen">ONE window</a><a data-j="t-confirm">Check &amp; confirm</a><a data-j="t-tp">TP search</a><a data-j="t-csv">Master CSV</a><a data-j="t-cal">Calibration</a>
+      <button class="lnk" id="expAll">Expand all</button><button class="lnk" id="colAll">Collapse all</button>
+    </nav>
+  </div>
+</header>
+<div id="msg" class="msgbar" hidden></div>
+
+<main class="wrap">
+  <aside class="panel list">
+    <div class="head">
+      <h2><span>Trades</span><span class="hint" id="cnt"></span></h2>
+      <input id="q" type="search" placeholder="Find entry date, e.g. 2024-09" aria-label="Find trade">
+      <div class="seg" id="filt"></div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </aside>
+
+  <div class="tiles">
+    <details class="tile panel" id="t-capture" open>
+      <summary>Capture <span class="sub" id="capSub"></span></summary>
+      <div class="body">
+        <div id="capFacts"></div>
+        <div class="row" id="capControls">
+          <span hidden><button id="mEntry"></button><button id="mExit"></button></span>
+          <button id="share">Share ONE window</button>
+          <label class="filebtn" hidden title="Use a saved screenshot&#10;of ONE instead of the&#10;shared window."><input type="file" id="loadPng" accept="image/png,image/jpeg"> Load screenshot</label>
+          <button id="zonesBtn" title="Show the OCR zones&#10;on the window.">Show zones</button>
+          <button id="dayBtn" title="Daily check, one click:&#10;set ONE to the next day 09:45,&#10;then press this button.&#10;&#10;Reads bid/ask of both expiries&#10;at the trade's strike and logs&#10;the day. No image is saved.&#10;&#10;Stops at Check &amp; confirm only&#10;for a TP hit, the expiry day&#10;or a check to look at.&#10;&#10;Shortcut: D">Capture day</button>
+          <button class="pri" id="capBtn" title="Capture the ONE window,&#10;crop the zones and read them.&#10;&#10;Shortcut: Space">Capture</button>
+          <span class="hint" id="capHint"></span>
+        </div>
+        <div id="capMsg"></div>
+      </div>
+    </details>
+
+    <details class="tile panel" id="t-screen">
+      <summary>ONE window <span class="sub" id="scrSub"></span></summary>
+      <div class="body">
+        <div class="stage" id="stage">
+          <video id="vid" muted playsinline hidden></video>
+          <img id="shot" alt="Loaded screenshot of ONE" hidden>
+          <div class="overlay" id="overlay"></div>
+          <div class="ph" id="ph">Press “Share ONE window” and pick the OptionNET Explorer window.<br>The page sees only that window.</div>
+        </div>
+        <div class="hint" id="capAudit"></div>
+      </div>
+    </details>
+
+    <details class="tile panel" id="t-confirm">
+      <summary>Check &amp; confirm <span class="sub" id="cfSub"></span></summary>
+      <div class="body" id="cfBody"></div>
+    </details>
+
+    <details class="tile panel" id="t-tp" open>
+      <summary>TP search <span class="sub" id="tpSub"></span></summary>
+      <div class="body" id="tpBody"></div>
+    </details>
+
+    <details class="tile panel" id="t-csv" open>
+      <summary>Master CSV <span class="sub" id="csvSub"></span></summary>
+      <div class="body" id="csvBody"></div>
+    </details>
+
+    <details class="tile panel" id="t-cal">
+      <summary>Calibration <span class="sub" id="calSub"></span></summary>
+      <div class="body">
+        <div class="hint">Grab frame puts all boxes on the ONE picture: date/time, ticker, RUT panel (underlying), strike and up to 5 option chains (expiry label + bid + ask; chains 3 to 5 optional, placed one chain-step to the right). Drag each box onto its spot (inside = move, corner or edge = resize); click a zone name to select it. Bid and ask columns of both expiries follow the top and height of the one strike column, and all four share one width. Both expiry labels share the same top, bottom and width. Make the number columns tall enough to cover the rows you scroll through. The SPY box (= underlying panel, here RUT) covers the whole Open/High/Low/Close panel (labels and values); the Close is the RUT price. Every change is saved at once. Redo it when the ONE layout or window size changes.</div>
+        <div class="row">
+          <div class="toggle" role="group" aria-label="Zone set" id="calSet" title="Which screen you calibrate.&#10;&#10;RUT puts: the RUT put run (bid, ask, delta).&#10;Calls: later (call side of the strangle).&#10;&#10;Each set is stored on its own."><button data-set="call" title="Calendar, monthly + weekly runs, capture, Bull Call">Calls</button><button data-set="put" title="Wheel page, daily puts">Puts</button><button data-set="leaps" title="RUT put run: bid, ask, delta">RUT puts</button><button data-set="ctl" title="Controls: the ONE buttons the Auto test tab clicks&#10;(date field, Day±, 30m±, 5m±, chain ◀ ▶, scrollbar)&#10;+ status bar, header row, price grid.">Controls</button></div>
+          <button id="calGrab">Grab frame</button>
+          <button id="calTest" title="Read every zone once&#10;and show the raw result.">Test read</button>
+          <button id="calCols" title="Reads the column names of ONE (header row) and places&#10;this set's frames on its columns, then checks them.">Grab columns</button>
+          <button id="calCheck" title="Checks that every frame of this set sits&#10;in the column with the right name.&#10;A passed check unlocks the runs.">Check columns</button>
+          <span class="savest" id="calOk"></span>
+          <span class="savest" id="calSaved" title="Every move or resize&#10;is saved automatically."></span>
+          <div class="toggle" role="group" aria-label="Zoom" id="calZoom" title="Zoom into the frame&#10;for exact positioning.&#10;&#10;Scroll bars appear&#10;when zoomed."><button data-zoom="1" class="on">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button></div>
+          <span class="hint" id="calInfo"></span>
+        </div>
+        <div class="hint" id="calSetHint"></div>
+        <div class="zlist" id="zlist"></div>
+        <div class="calwrap" id="calWrap" hidden><canvas id="calCanvas"></canvas></div>
+        <div id="calTestOut"></div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="/ocr_template_data.js"></script>
+<script src="/ocr_template_match.js"></script>
+<script src="/ocr_read.js"></script>
+<script src="/columns.js"></script>
+<script src="/one_link.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

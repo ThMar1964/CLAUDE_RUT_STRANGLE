@@ -1,0 +1,186 @@
+/* Strike view (second page): Mon-Fri calendar of the trade's trading days; a clicked day opens its 7 strike rows under its week. */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.cal{display:grid;gap:6px}
+.cal .hd,.cal .wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cal .hd div{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding-left:4px}
+.cal .wk.last{position:relative;padding:6px;margin:0 -6px;border-radius:8px;background:repeating-linear-gradient(135deg,#f6effc 0 8px,#fbf7fe 8px 16px);border:1px dashed #c4a6ea}
+/* last week: hatched background only, no label (Thomas 2026-11-21) */
+.dt{border:1px solid var(--line);border-radius:7px;background:var(--card);padding:7px 8px;display:flex;align-items:center;gap:7px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-width:0}
+.dt:hover:not(:disabled){border-color:var(--accent)}
+.dt:disabled{cursor:default;opacity:.5;background:var(--bg)}
+.dt.blank{visibility:hidden}
+.dt .dd{font-family:var(--mono);font-size:13px;font-weight:600}
+.dt .dm{font-size:11px;color:var(--muted)}
+.dt .cv{font-size:11px;font-family:var(--mono);display:flex;align-items:center;gap:5px}
+.dt .cv b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dt .cv b.full{background:var(--ok)}
+.dt .cv b.part{background:#f59e0b}
+.dt .tg{margin-left:auto;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;border-radius:3px;padding:0 4px;color:#fff}
+/* entry = bluish, exit (short expiry) = purplish, as in the TP search table */
+.dt.entry{background:#e7f0fb;border-color:#93b8ee}
+.dt.entry .tg{background:#3b82f6}
+.dt.exit{background:#efe4fb;border-color:#c4a6ea}
+.dt.exit .tg{background:#9333ea}
+.dt.err{box-shadow:inset 0 0 0 2px var(--bad)}
+.dt.err .cv{color:var(--bad);font-weight:600}
+.dt.sel{outline:3px solid var(--accent);outline-offset:1px}
+.dt.today .dm::after{content:" · today";color:var(--accent);font-weight:600}
+/* day detail, inserted under the week */
+.det{grid-column:1/-1;border:2px solid var(--accent);border-radius:8px;background:var(--card);padding:10px 12px;display:grid;gap:10px}
+.det .dh{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:baseline}
+.det .dh h3{margin:0;font-size:15px;font-family:var(--mono)}
+table.sv{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+table.sv th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:right;font-weight:600;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.sv td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);white-space:nowrap;vertical-align:middle}
+table.sv th.l,table.sv td.l{text-align:left}
+table.sv th.sh{color:#dc2626}table.sv th.lg{color:#16a34a}
+table.sv tr.atm td{background:var(--accent-soft);font-weight:600}
+table.sv tr.atm td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.sv tr.err td{background:var(--bad-soft)}
+table.sv tr.err td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+table.sv tr.err{cursor:pointer}
+table.sv tr.err:hover td{background:#f7d4d0}
+table.sv{table-layout:fixed}
+table.sv col.k{width:56px}table.sv col.o{width:68px}table.sv col.p{width:84px}table.sv col.v{width:64px}table.sv col.pl{width:58px}table.sv col.pc{width:64px}
+table.sv td.cks{font-family:var(--sans);font-size:12px;text-align:left;white-space:normal}
+table.sv td.cks .bad{color:var(--bad);font-weight:600}
+table.sv td.cks .miss{color:var(--warn)}
+table.sv td.cks .ok{color:var(--ok)}
+table.sv td.cks .swp{color:var(--accent)}
+table.sv td.na{color:var(--muted)}
+table.sv td.vloss{color:#b3261e;font-weight:600}
+table.sv td.vgain{color:#1d7a3e;font-weight:600}
+table.sv .cell{display:grid;gap:2px;justify-items:end}
+table.sv .cell img{max-height:20px;max-width:90px;background:#fff;border:1px solid var(--line);border-radius:3px}
+table.sv .cell input{width:7ch;font-family:var(--mono);font-size:13px;padding:2px 5px;border:1px solid var(--line);border-radius:4px;text-align:right}
+table.sv .cell input.low{background:var(--warn-soft);border-color:var(--warn)}
+table.sv tr.err .cell input{border-color:var(--bad)}
+.det .cgrid2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+@media (max-width:1100px){.det .cgrid2{grid-template-columns:minmax(0,1fr)}}
+.det .dayck{display:grid;gap:4px;align-content:start}
+.toggle button:disabled{opacity:.4}
+.tr .warnt{color:#d97706;font-family:var(--sans);font-size:13px;margin-left:4px;cursor:help}
+.dt .dd .wd,.det h3 .wd{color:var(--muted);font-weight:400}
+.dt .dot7{flex:none;width:9px;height:9px;border-radius:50%}
+.dt .dot7.full{background:var(--ok)}.dt .dot7.part{background:#f59e0b}.dt .dot7.none{background:var(--bad)}
+.dt .dm{margin-left:auto}
+.dt .dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend i.r{border-radius:50%;width:9px;height:9px;border:0}
+/* ONE window tile: frames overlay + zoom (1x/2x/4x); the stage scrolls when zoomed */
+#stage{overflow:auto;max-height:80vh}
+#stage .zoomer{position:relative;width:100%}
+#stage .zoomer video{display:block;width:100%;height:auto}
+table.testtab tr.tbad td{background:var(--bad-soft)}
+/* Capture tile stays on screen while the calendar scrolls (Thomas 2026-11-21) */
+#t-cap{position:sticky;top:57px;z-index:3;box-shadow:0 -17px 0 0 var(--bg),0 14px 0 0 var(--bg)}  /* page-colour bands above and below: the calendar never shows right next to it */
+#t-calv,#t-screen{scroll-margin-top:260px}
+.det .exps{font-family:var(--mono);font-size:13px;font-weight:600}
+.det .exps .xs{color:#dc2626}.det .exps .xl{color:#16a34a}
+table.sv tr[data-recap]{cursor:pointer}
+table.sv tr[data-recap]:hover td{background:var(--bg)}
+table.sv tr.atm[data-recap]:hover td{background:var(--accent-soft)}
+.tr.noent .d,.tr.noent .k{color:var(--muted);opacity:.7}
+/* small gap between the four prices and Value */
+table.sv col.v{width:84px}
+table.sv tr>th:nth-child(7),table.sv tr>td:nth-child(7){padding-left:28px}
+/* expiry of each price pair, centred above its bid/ask columns */
+table.sv tr.exprow th{text-align:center;font-family:var(--mono);font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;border-bottom:0;padding-bottom:0}
+table.sv tr.exprow th.xs{color:#dc2626}table.sv tr.exprow th.xl{color:#16a34a}
+table.sv tr.exprow th:nth-child(4){padding-left:8px}
+/* 3x the gap before Value (Thomas 2026-11-21) */
+table.sv col.v{width:140px}
+table.sv tr>th:nth-child(7),table.sv tr>td:nth-child(7){padding-left:84px}
+table.sv tr.exprow th:nth-child(4){padding-left:8px}
+/* compact facts line in the Capture tile */
+.fline{display:flex;flex-wrap:wrap;gap:4px 22px;font-family:var(--mono);font-size:13px;align-items:baseline}
+.fline .lb{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fline .xs b{color:#dc2626}.fline .xl b{color:#16a34a}
+#t-cap .body{gap:8px;padding-bottom:10px}
+/* more space between the ATM label and Short bid */
+table.sv col.o{width:96px}
+table.sv tr>th:nth-child(3),table.sv tr>td:nth-child(3){padding-left:36px}
+table.sv tr.exprow th:nth-child(3){padding-left:8px}
+table.sv col.p1{width:120px}
+/* trade list sticks at the same height as the Capture tile, so both tops line up */
+.list{top:57px;max-height:calc(100vh - 73px)}
+/* messages float above the page (top right) instead of pushing it down (Thomas 2026-11-21) */
+#msg.msgbar{position:fixed;top:62px;right:20px;left:auto;margin:0;width:auto;max-width:min(560px,calc(100vw - 40px));padding:10px 14px;z-index:30;box-shadow:0 10px 30px rgba(16,32,29,.22);border:1px solid currentColor}
+table.sv td.cks .ackd{color:var(--muted)}
+table.sv .ackb{font-size:11px;padding:0 7px;margin-left:4px;vertical-align:baseline}
+/* the day just jumped to glows yellow for 2 s */
+@keyframes dayglow{0%{background:#fde68a;box-shadow:0 0 0 4px #fcd34d}70%{background:#fef3c7;box-shadow:0 0 0 3px #fde68a}100%{box-shadow:0 0 0 0 transparent}}
+.dt.glow,.det.glow{animation:dayglow 2s ease-out both}
+/* saved read, but a chain or strikes still missing: cyan glow on the day + big tile (Thomas 2026-11-22) */
+@keyframes dayglowc{0%{background:#a5f3fc;box-shadow:0 0 0 4px #67e8f9}70%{background:#cffafe;box-shadow:0 0 0 3px #a5f3fc}100%{box-shadow:0 0 0 0 transparent}}
+.dt.glowc,.det.glowc{animation:dayglowc 2s ease-out both}
+@media (prefers-reduced-motion:reduce){.dt.glow,.det.glow,.dt.glowc,.det.glowc{animation-duration:.01s}}
+
+/* inside the frame page (app.html): its header replaces this one, so sticky parts start at the top */
+.embed header.bar{display:none}
+.embed #t-cap{top:0}
+.embed .list{top:0;max-height:calc(100vh - 32px)}
+.embed main.wrap{padding-top:16px}
+.embed #msg.msgbar{top:10px}
+
+/* exception strike (ONE has an empty row there; next strike used) */
+table.sv tr.exc td{background:#ffedd5}
+table.sv tr.exc td:first-child{box-shadow:inset 3px 0 0 #ea580c}
+
+/* % chips (Thomas 2026-11-22): one colour, +5 % strongest, +1 % lightest */
+.pc{flex:none;display:inline-block;font:600 11px var(--mono,ui-monospace,Consolas,monospace);padding:1px 6px;border-radius:9px;margin-right:6px;color:#1e1b4b;white-space:nowrap}
+.pc.l5{background:rgba(79,70,229,.95);color:#fff}.pc.l4{background:rgba(79,70,229,.72);color:#fff}.pc.l3{background:rgba(79,70,229,.5);color:#fff}
+.pc.l2{background:rgba(79,70,229,.3)}.pc.l1{background:rgba(79,70,229,.15)}.pc.l0{background:transparent;border:1px dashed rgba(79,70,229,.45);color:var(--muted)}
+.top5{flex:none;font:500 11px var(--mono,ui-monospace,Consolas,monospace);color:#4f46e5;margin-right:6px}
+.pfil{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pfil button{border:1px solid var(--line);background:var(--card,#fff);border-radius:12px;padding:2px 8px;font:500 11.5px inherit;cursor:pointer;color:var(--ink,inherit)}
+.pfil button.pc{margin:0;border-color:transparent}
+.pfil button.on{outline:2px solid #1e1b4b;outline-offset:1px}
+.pfil .n{opacity:.75;font-weight:400}
+/* one line per trade (Thomas 2026-11-22): dot · date · K … chip · top strike */
+.list .tr{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.list .tr .dot{order:0;flex:none}.list .tr .d{order:1}.list .tr .k{order:2;margin-right:auto}
+.list .tr .pc{order:3;margin:0}.list .tr .top5{order:4;margin:0;min-width:34px;text-align:right}
+.list .tr .pc{padding:0 5px;font-size:10.5px;line-height:16px}
+/* filter in one line (Thomas 2026-11-22) */
+.pfil{flex-wrap:nowrap;gap:3px;overflow-x:auto;scrollbar-width:none}
+.pfil button{padding:1px 5px;font-size:11px;white-space:nowrap;flex:none}
+.pfil .n{margin-left:1px}
+.pfil{gap:2px}.pfil button{padding:0 4px;font-size:10.5px;line-height:18px}
+.pfil{padding:3px 2px}.pfil button.pc.l0{border:1px dashed rgba(79,70,229,.45)}
+.sv td.dist{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}.sv col.dc{width:64px}
+
+/* extra $5 rows (Thomas 2026-11-22) */
+table.sv tr.top5r td{background:rgba(79,70,229,.06)}  /* +5 % row: faint background only, same text as all rows */
+.pc.lo{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+table.sv td.axp{font-style:italic;cursor:help}
+/* row order (Thomas 2026-11-22): dot · date · K · ⚠ … chip · top; wider gap date → K */
+.list .tr .k{margin-right:0}.list .tr .d{margin-right:.9em}.list .tr .warnt{order:3;margin-left:2px}.list .tr .sp{order:4;flex:1}.list .tr .pc{order:5}.list .tr .top5{order:6}
+/* price columns (Thomas 2026-11-22): equal bid/ask width, gap between short and long, expiry centred over its two columns */
+table.sv col.q{width:84px}table.sv col.q.lb{width:112px}
+table.sv tr.exprow th:nth-child(2){padding-left:8px;text-align:center}
+table.sv tr.exprow th:nth-child(3){padding-left:36px;text-align:center}
+table.sv tr.exprow th{padding-right:8px}
+/* reset old column paddings from before the Dist column (Thomas 2026-11-22); gap sits left of LONG BID (col 6) */
+table.sv tr>th:nth-child(3),table.sv tr>td:nth-child(3),table.sv tr>th:nth-child(7),table.sv tr>td:nth-child(7){padding-left:8px}
+table.sv tr:not(.exprow)>th:nth-child(6),table.sv tr>td:nth-child(6){padding-left:36px}
+table.sv col.v{width:84px}
+/* chips, top strike and +5 % row follow the site theme (Thomas 2026-11-22) */
+.pc{color:var(--ink,#1f2937)}
+.pc.l5{background:var(--accent);color:#fff}
+.pc.l4{background:color-mix(in srgb,var(--accent) 75%,transparent);color:#fff}
+.pc.l3{background:color-mix(in srgb,var(--accent) 52%,transparent);color:#fff}
+.pc.l2{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.pc.l1{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.pc.l0,.pfil button.pc.l0{background:transparent;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);color:var(--muted)}
+.top5{color:var(--accent)}
+.pfil button.on{outline-color:var(--accent)}
+table.sv tr.top5r td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+/* expiry label centred over its two columns even when wider than them (Thomas 2026-11-22) */
+table.sv tr.exprow th{overflow:visible}table.sv tr.exprow .xlab{display:block;width:max-content;margin-left:50%;transform:translateX(-50%)}
+table.sv tr.exprow .xlab{margin-left:calc(50% + 5px)}  /* titles are right-aligned: centre on the visible titles */
+table.sv tr.top5r td{background:none}  /* no extra background for the +5 % row (Thomas 2026-11-22) */
+
+/* v0.24.3: prices from the automatic capture run (call_auto), not hand-checked */
+table.sv td.auto,.autok{color:#0f766e;font-style:italic}
+.autok{font-family:var(--mono,monospace);font-weight:400;margin-right:4px}

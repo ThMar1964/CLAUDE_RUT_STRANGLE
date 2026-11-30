@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Capture</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/autotest.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1><img src="/favicon.png" alt="" width="22" height="22"> Auto capture <span class="ver" id="ver" title="App version"></span></h1>
+    <div class="chips" id="chips"></div>
+    <button id="share">Share ONE window</button>
+  </div>
+</header>
+<div id="msg" class="msgbar" hidden></div>
+
+<main class="wrap amain">
+  <section class="tile" id="t-setup">
+    <h2>1 · Control boxes <span class="hint">once; ONE must keep this window size</span></h2>
+    <p class="hint">Place the boxes on the <b>Frames</b> tab, set <b>Controls</b> (same tool as the price frames, with zoom): one small box per ONE button, plus status bar, header row and price grid. Then come back here and, with a clean chain on screen (no popup), press <b>Learn clean screen</b>.</p>
+    <div class="row">
+      <a class="pagelink" data-frames="ctl" target="_top" href="/index.html?frames#t-cal-ctl">Open Frames → Controls ▸</a>
+      <button id="learn" class="pri" title="Stores the look of the header row and the grid lines.&#10;Needed for the popup / loading check.">Learn clean screen</button>
+      <label class="hint">Date typed as <select id="fmt"><option>DD.MM.YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></label>
+      <span class="hint" id="frameInfo"></span>
+    </div>
+  </section>
+
+  <section class="tile" id="t-check">
+    <h2>2 · Screen check</h2>
+    <div class="row">
+      <button id="helper" class="pri" title="ONE runs as administrator (its own setting).&#10;The small helper that sends ONE's shortcuts must too:&#10;Windows asks once, then it keeps running.">Start ONE helper</button>
+      <span class="chip" id="helperChip">helper ?</span>
+      <button id="check">Check screen now</button>
+      <button id="check5" title="Press, then click into ONE and open its date calendar within 5 s.">Check in 5 s</button>
+      <button id="find">Find ONE window</button>
+      <span class="hint">Test 6: press <b>Check in 5 s</b>, then open ONE's date calendar: it must say <b>blocked</b>. Close it, <b>Check screen now</b>: <b>clean</b>.</span>
+    </div>
+    <div id="checkOut" class="out"></div>
+  </section>
+
+  <section class="tile" id="t-run">
+    <h2>3 · Capture <span class="hint">RUT from 2019-01-02; stored in its own table rut_put_auto</span></h2>
+    <div class="row"><label class="hint">Run <select id="rMode" title="RUT puts: per week the entry Wednesday, the last trading day (Friday), the bar of the week high and of the week low.&#10;Calls come later with the same run.">
+      <option value="rut">RUT puts · Wed entry, Friday, week high, week low</option></select></label></div>
+    <p class="hint"><span id="runModeHint"></span> Done days are skipped; Stop and start again any time. Don't click or type while it runs.</p>
+    <div class="row">
+      <label class="hint">From <input type="date" id="rFrom"></label>
+      <label class="hint">to <input type="date" id="rTo"></label>
+      <label class="hint" id="rWkBox">Days <select id="rWk"><option value="m">Monthly · first day after expiry, 09:45</option><option value="w">Weekly highs · at the high bar</option><option value="a">All days · at the high bar</option></select></label>
+      <label class="hint" title="New (v0.28.0): Ctrl+End / Ctrl+Pos1, then one ↓ burst per page (one row overlap), no waiting for a change.&#10;Untick = the old, slower sweep."><input type="checkbox" id="rFast" checked> fast scroll</label>
+      <label class="hint" title="All monitors go to standby (black) while the run works; they come back on when the run ends or stops.&#10;&#10;To see them earlier: Ctrl+Alt+B (desktop shortcut “Screens on”)."><input type="checkbox" id="rDark" checked> screens off during the run</label>
+      <button id="runStart" class="pri">Start capture run</button>
+      <button id="runPause" class="pausebtn" title="Waits before the next key; press again to go on.&#10;Key: Pause/Break (works while ONE is in front)">Pause (Pause key)</button>
+      <button id="runStop" class="stopbtn" title="Key: Scroll Lock (works while ONE is in front)">Stop (Scroll Lock)</button>
+    </div>
+    <div class="hint" id="runInfo"></div>
+    <div class="row" style="margin-top:8px"><label class="hint"><input type="checkbox" id="rRetry" checked> <b>Missing days</b> (failed, or not captured before “From”): try the ticked ones again with the next run</label><span class="hint" id="missCnt"></span></div>
+    <ol class="log miss" id="runFailed"></ol>
+  </section>
+  <section class="tile" id="t-tests">
+    <h2>4 · Log <span class="hint" id="newest"></span></h2>
+    <div class="tests" id="tests" hidden></div>
+    <div class="row"><button id="stop" class="stopbtn" title="Key: Scroll Lock (works while ONE is in front)">Stop (Scroll Lock)</button><button id="clear">Clear log</button>
+      <span class="hint">Copy lines <input type="number" id="logFrom" min="1" style="width:70px" placeholder="from"> to <input type="number" id="logTo" min="1" style="width:70px" placeholder="to"></span><button id="copyLog" title="Empty fields = the whole log">Copy log</button></div>
+    <ol class="log" id="log"></ol>
+  </section>
+</main>
+<video id="vid" muted playsinline hidden></video>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="/ocr_template_data.js"></script>
+<script src="/ocr_template_match.js"></script>
+<script src="/ocr_read.js"></script>
+<script src="/columns.js"></script>
+<script src="/one_link.js"></script>
+<script src="/autotest.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+/* Auto capture test page (2026-11-23) */
+main.wrap.amain{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:16px;padding-bottom:32px;max-width:none}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:grid;gap:10px}
+.tile h2{margin:0;font-size:15px}
+.hint{font-size:12px;color:var(--muted);font-weight:500}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pts{display:flex;gap:6px;flex-wrap:wrap}
+.pts button{font-size:12px;padding:3px 9px}
+.pts button.set{border-color:var(--ok);color:var(--ok)}
+.pts button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.shot{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.shot canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.out{font-size:13px;display:grid;gap:4px}
+.out .ok{color:var(--ok);font-weight:600}.out .bad{color:var(--bad);font-weight:600}
+.out img{max-width:100%;border:1px solid var(--line);border-radius:4px}
+.tests{display:grid;gap:6px}
+.test{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.test .n{font:700 14px var(--mono);color:var(--accent)}
+.test .t b{display:block;font-size:13px}.test .t span{font-size:12px;color:var(--muted)}
+.test .res{font-size:12px;font-weight:700;min-width:60px;text-align:right}
+.test .res.ok{color:var(--ok)}.test .res.bad{color:var(--bad)}
+button.bad{border-color:var(--bad);color:var(--bad)}
+.log{margin:0;padding:8px 8px 8px 60px;font:12px/1.5 var(--mono);background:var(--bg);border-radius:6px;max-height:240px;overflow:auto}  /* 2026-11-28: 10 rows fewer (row = 18 px) */
+/* Stop / Pause colours + key lines (v0.27.1, as in CLAUDE_EARNINGS) */
+.stopbtn{background:#c0392b!important;color:#fff!important;border-color:#a93226!important;font-weight:600}
+.pausebtn{background:#e67e22!important;color:#fff!important;border-color:#ca6f1e!important;font-weight:600}
+.log li.keystop{background:#c0392b;color:#fff;font-weight:600}.log li.keypause{background:#e67e22;color:#fff;font-weight:600}
+.log li.ok{color:var(--ok)}.log li.bad{color:var(--bad);font-weight:700}.log li.act{color:var(--accent)}
