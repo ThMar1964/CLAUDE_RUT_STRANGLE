@@ -225,7 +225,18 @@ async function storeScreen(frame, day, chains) {
     if (pair.length > 2) { pair.forEach(c => drop.add(c.p)); log(`expiry ${e} shows ${pair.length} times: not stored`, 'bad'); continue; }
     if (!rs[0].length && !rs[1].length) continue;
     let win, state;
-    if (rs[0].length && rs[1].length) {
+    if (S.mode === 'rut' && rs[0].length && rs[1].length) {
+      // v0.2.0 (Thomas 2026-12-01): two chains with the same expiry. Strike counts nearly the same (within 10 %) -> the
+      // chain with the tighter bid/ask spreads (median ask − bid over the strikes both have); else the one with more strikes.
+      const n = rs.map(r => r.length), near = Math.min(...n) >= 0.9 * Math.max(...n);
+      const ks = new Set(rs[0].map(x => x.strike).filter(k => rs[1].some(y => y.strike === k)));
+      const med = r => { const a = r.filter(x => ks.has(x.strike)).map(x => +x.ask - +x.bid).filter(v => v >= 0).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : null; };
+      const sp = rs.map(med);
+      if (near && sp[0] != null && sp[1] != null && ks.size >= 3 && sp[0] !== sp[1]) { win = sp[1] < sp[0] ? 1 : 0; state = 'checked';
+        log(`expiry ${e} shows twice (${n[0]} / ${n[1]} strikes): kept the ${win ? 'right' : 'left'} chain, tighter spreads (median ${sp[win].toFixed(2)} vs ${sp[1 - win].toFixed(2)})`); }
+      else { win = n[1] > n[0] ? 1 : 0; state = near ? 'unchecked' : 'checked';
+        log(`expiry ${e} shows twice (${n[0]} / ${n[1]} strikes): kept the ${win ? 'right' : 'left'} chain (${near ? 'spreads not comparable here' : 'more strikes'})`, near ? '' : 'bad'); }
+    } else if (rs[0].length && rs[1].length) {
       const v = rs.map(isOk);
       if (v[0] !== null && v[1] !== null && v[0] !== v[1]) { win = v[0] ? 0 : 1; state = 'checked'; log(`expiry ${e} shows twice: chain ${win ? 'right' : 'left'} passes the intrinsic-value check (SPY ${spot})`); }
       else { win = rs[1].length > rs[0].length ? 1 : 0; state = v[0] !== null && v[1] !== null ? 'checked' : 'unchecked';
@@ -234,7 +245,7 @@ async function storeScreen(frame, day, chains) {
     if (kn && kn.state === 'checked' && kn.chain !== win) { win = kn.chain; state = 'checked'; if (!rs[win].length) { pair.forEach(c => drop.add(c.p)); continue; } log(`  earlier checked choice (${win ? 'right' : 'left'} chain) stays`); }
     else if (kn && kn.chain !== win && state === 'unchecked') { win = kn.chain; if (!rs[win].length) { pair.forEach(c => drop.add(c.p)); continue; } log(`  earlier choice (${win ? 'right' : 'left'} chain) stays until a check decides`); }
     else if (kn && kn.chain !== win) { replace.push(e); log(`  ${e}: earlier prices came from the other chain: replaced`, 'bad'); }
-    if (S.mode === 'rut' && isMonthly(e)) { log(`  ${e} is a monthly Friday: the pair is probably the AM-settled monthly + the PM weekly (RUTW). Kept the ${win ? 'right' : 'left'} chain; CHECK at calibration which side is RUTW (PM).`, 'bad'); S.amPm = (S.amPm || []).concat(e); }
+    if (S.mode === 'rut') S.amPm = (S.amPm || []).concat(e);   // listed in the slot note: "two chains: <expiries>"
     drop.add(pair[1 - win].p); if (!kn || kn.state !== state || kn.chain !== win) dups.push({ expiry: e, chain: win, state: kn && kn.state === 'checked' ? 'checked' : state });
   }
   const keep = rows.filter(x => !drop.has(x.p)).map(({ p, ...x }) => x);
@@ -580,6 +591,7 @@ const strikeRange = (spot, vix) => { const up = Math.min(0.20, Math.max(0.08, 1.
 // ONE shows "Last" with 2 or 4 decimals (758.1001 on screen). Must be a clean number and within 15 % of the close before.
 function readSpotStrict(f, pc) {
   const sp = OCR.readOHLC(f, S.zones.spy), c = sp.cells.length === 4 ? sp.cells[3] : null, t = c ? OCR.cleanPrice(c.text) : '';
+  if (S.mode === 'rut' && /^0(.0+)?$/.test(t)) return 0;   // v0.2.0: ONE shows O/H/L/Last 0.00 = no RUT price at this time yet
   if (!/^\d{2,4}\.\d{2,4}$/.test(t)) throw new Error(`Underlying price (RUT) not read cleanly ("${c ? c.text : ''}").`);
   if (pc && Math.abs(+t / pc - 1) > 0.15) throw new Error(`RUT ${t} is more than 15 % away from the close before (${pc}).`);
   return +t;
@@ -801,7 +813,7 @@ async function captureLeapsDay(x) {
 // Strikes (Thomas, option C′): from just above ATM down until, in every wanted expiry, two stored strikes at least 3 % out
 // of the money show bid 0.00 or |delta| < 0.5 (delta as ONE shows it, in %); never below RUT −35 %. The 3 % guard keeps a
 // misread near the money from ending the sweep early.
-const RUT_DOWN = 0.35, RUT_END_OTM = 0.97;
+const RUT_DOWN = 0.35, RUT_END_OTM = 0.97, RUT_WAIT_MAX = 90;   // RUT_WAIT_MAX: minutes to step forward when ONE has no RUT price
 let RUTNEED = null;
 const rutWant = e => !!RUTNEED && RUTNEED.has(e);
 async function tickerCheck(f) {
@@ -814,7 +826,20 @@ async function tickerCheck(f) {
 async function captureRutSlot(x) {
   const day = x.d; S.slot = x.slot || '09:45'; S.amPm = []; await gotoDate(day); await fixTime(S.slot);
   let f = await now(); await tickerCheck(f);
-  const spot = readSpotStrict(f, x.pc); S.spot = spot;
+  // v0.2.0 (Thomas 2026-12-01): ONE sometimes has no RUT price (O/H/L/Last 0.00) at a time and shows it later that day,
+  // no fixed rule. Then +5 min (F4) until a price shows, at most RUT_WAIT_MAX minutes and not past 15:55. The whole slot
+  // is read at that later time (options included); the slot key stays the planned time, the note says where it was read.
+  let spot = readSpotStrict(f, x.pc), at = S.slot;
+  if (spot === 0) {
+    log(`no RUT price at ${S.slot} (0.00): stepping +5 min until one shows`, 'bad'); await focusChain();
+    while (spot === 0) {
+      if (toMin(at) - toMin(S.slot) >= RUT_WAIT_MAX || toMin(at) >= toMin('15:55')) throw new Error(`No RUT price in ONE from ${S.slot} to ${at} (O/H/L/Last 0.00).`);
+      await timeKeys('f4', 1); const st = await status(); if (st.date !== day) throw new Error(`+5 min changed the date to ${st.date}.`);
+      at = st.time; f = await now(); spot = readSpotStrict(f, x.pc);
+    }
+    log(`RUT price shows at ${at} (planned ${S.slot}): slot read at ${at}`, 'bad');
+  }
+  S.spot = spot; const late = at !== S.slot ? ` · read at ${at} (no RUT price at ${S.slot})` : '';
   const exps = (x.exps || []).filter(e => e >= day).sort(); if (!exps.length) throw new Error('No end-of-week expiry with 0–35 DTE (server list empty).');
   RUTNEED = new Set(exps);
   const floor = Math.floor(spot * (1 - RUT_DOWN) / 5) * 5, hi = Math.ceil(spot / 5) * 5 + 10, endK = spot * RUT_END_OTM;
@@ -857,8 +882,8 @@ async function captureRutSlot(x) {
     if (k[k.length - 1] < Math.floor(spot / 5) * 5 - 10) probs.push(`${e}: ends at ${k[k.length - 1]} (below ATM)`);
     if (!ended(e) && k[0] > floor + 10) probs.push(`${e}: stops at ${k[0]}, end condition not reached`);
     for (let i = 1; i < k.length; i++) if (k[i] - k[i - 1] > 25) { gaps.push(`${e} ${k[i - 1]}–${k[i]}`); break; } }
-  const note = `${S.slot} ${x.kinds} · RUT ${spot} · ` + [...seen].sort().map(e => `${e}: ${(got.get(e) || new Set()).size}${ended(e) ? '' : ' (no end)'}`).join(', ')
-    + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (S.amPm.length ? ` | AM/PM pair, check side: ${[...new Set(S.amPm)].join(', ')}` : '');
+  const note = `${S.slot} ${x.kinds} · RUT ${spot}${late} · ` + [...seen].sort().map(e => `${e}: ${(got.get(e) || new Set()).size}${ended(e) ? '' : ' (no end)'}`).join(', ')
+    + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (S.amPm.length ? ` | two chains (spread rule): ${[...new Set(S.amPm)].join(', ')}` : '');
   log(`${day} ${S.slot} ${probs.length ? 'done with gaps' : 'done'}: ${saved} prices; ${note}`, probs.length ? 'bad' : 'ok');
   return { saved, note, problem: probs.join('; ') };
 }
