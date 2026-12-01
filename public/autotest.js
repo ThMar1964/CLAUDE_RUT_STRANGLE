@@ -845,7 +845,9 @@ async function captureRutSlot(x) {
   const floor = Math.floor(spot * (1 - RUT_DOWN) / 5) * 5, hi = Math.ceil(spot / 5) * 5 + 10, endK = spot * RUT_END_OTM;
   log(`RUT ${spot} at ${S.slot} (${x.slotWhy || x.kinds}): puts from ${hi} down to bid 0.00 / |delta| < 0.5 (floor ${floor}); expiries ${exps.join(', ')}`);
   const got = new Map(), endHits = new Map(); let saved = 0; const seen = new Set();
+  const lowDelta = new Map(), lowK = new Map();
   const add = r => { saved += r.saved; r.rows.forEach(q => { (got.get(q.expiry) || got.set(q.expiry, new Set()).get(q.expiry)).add(+q.strike);
+    if (!lowK.has(q.expiry) || +q.strike < lowK.get(q.expiry)) { lowK.set(q.expiry, +q.strike); lowDelta.set(q.expiry, q.delta || ''); }
     if (+q.strike <= endK && (Number(q.bid) === 0 || (q.delta != null && q.delta !== '' && Math.abs(+q.delta) < 0.5))) endHits.set(q.expiry, (endHits.get(q.expiry) || 0) + 1); }); };
   const ended = e => (endHits.get(e) || 0) >= 2;
   const stop = r => { const on = r.expiries.filter(rutWant); return on.length > 0 && on.every(ended); };
@@ -875,15 +877,17 @@ async function captureRutSlot(x) {
     const before = ds.join(); f = (await chainKey('ctrl_right', day, before)).frame; ch = await readChains(f, day);
     if (ch.map(c => c.date).filter(Boolean).sort().join() === before) break;   // end of the list
   }
-  const absent = exps.filter(e => !seen.has(e)), probs = [], gaps = [];
+  const absent = exps.filter(e => !seen.has(e)), probs = [], gaps = [], lowEnd = [];
   if (!seen.size) throw new Error(`None of the expiries ${exps.join(', ')} found in ONE.`);
   for (const e of [...seen].sort()) { const k = [...(got.get(e) || [])].sort((a, b) => a - b);
     if (k.length < 5) { probs.push(`${e}: only ${k.length} strikes`); continue; }
     if (k[k.length - 1] < Math.floor(spot / 5) * 5 - 10) probs.push(`${e}: ends at ${k[k.length - 1]} (below ATM)`);
-    if (!ended(e) && k[0] > floor + 10) probs.push(`${e}: stops at ${k[0]}, end condition not reached`);
+    // v0.2.1 (Thomas 2026-12-01): ONE often lists no strike far enough down (lowest strike still delta 4+). That is the
+    // market, not a read error: noted, never a failure. The sweep only ends early when every wanted expiry hit the end.
+    if (!ended(e) && k[0] > floor + 10) lowEnd.push(`${e}: lowest strike ${k[0]}${lowDelta.get(e) ? ' (delta ' + lowDelta.get(e) + ')' : ''}`);
     for (let i = 1; i < k.length; i++) if (k[i] - k[i - 1] > 25) { gaps.push(`${e} ${k[i - 1]}–${k[i]}`); break; } }
   const note = `${S.slot} ${x.kinds} · RUT ${spot}${late} · ` + [...seen].sort().map(e => `${e}: ${(got.get(e) || new Set()).size}${ended(e) ? '' : ' (no end)'}`).join(', ')
-    + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (S.amPm.length ? ` | two chains (spread rule): ${[...new Set(S.amPm)].join(', ')}` : '');
+    + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (lowEnd.length ? ` | ONE has no lower strikes: ${lowEnd.join(', ')}` : '') + (S.amPm.length ? ` | two chains (spread rule): ${[...new Set(S.amPm)].join(', ')}` : '');
   log(`${day} ${S.slot} ${probs.length ? 'done with gaps' : 'done'}: ${saved} prices; ${note}`, probs.length ? 'bad' : 'ok');
   return { saved, note, problem: probs.join('; ') };
 }
