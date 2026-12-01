@@ -1031,7 +1031,11 @@ function presetRange() {
 }
 async function initRun() {
   try { await runStatus(); presetRange(); }
-  catch (e) { $('runInfo').textContent = 'Capture run not available: ' + e.message; }
+  catch (e) { $('runInfo').textContent = 'Capture run not available: ' + e.message; return; }
+  // v0.3.1: autotest.html?from=YYYY-MM-DD&to=YYYY-MM-DD&go=1 sets the range and starts the run (Claude can start a test run)
+  const q = new URLSearchParams(location.search), iso = /^d{4}-d{2}-d{2}$/;
+  if (iso.test(q.get('from') || '') && iso.test(q.get('to') || '')) { $('rFrom').value = q.get('from'); $('rTo').value = q.get('to'); renderRun();
+    if (q.get('go') === '1') { history.replaceState(null, '', location.pathname); log(`start from the link: ${q.get('from')} … ${q.get('to')}`); setTimeout(() => $('runStart').click(), 1500); } }
 }
 
 // Clicking this page takes the focus from ONE, and ONE closes its calendar popup. "Check in 5 s" leaves time to open it again.
