@@ -827,14 +827,15 @@ async function captureRutSlot(x) {
   const day = x.d; S.slot = x.slot || '09:45'; S.amPm = []; await gotoDate(day); await fixTime(S.slot);
   let f = await now(); await tickerCheck(f);
   // v0.2.0 (Thomas 2026-12-01): ONE sometimes has no RUT price (O/H/L/Last 0.00) at a time and shows it later that day,
-  // no fixed rule. Then +5 min (F4) until a price shows, at most RUT_WAIT_MAX minutes and not past 15:55. The whole slot
+  // no fixed rule. Then +30 min (Shift+F4; v0.2.2 Thomas: the planned time is lost anyway) until a price shows, at most
+  // RUT_WAIT_MAX minutes and not past 15:25 (the next step must stay inside the day). The whole slot
   // is read at that later time (options included); the slot key stays the planned time, the note says where it was read.
   let spot = readSpotStrict(f, x.pc), at = S.slot;
   if (spot === 0) {
-    log(`no RUT price at ${S.slot} (0.00): stepping +5 min until one shows`, 'bad'); await focusChain();
+    log(`no RUT price at ${S.slot} (0.00): stepping +30 min until one shows`, 'bad'); await focusChain();
     while (spot === 0) {
-      if (toMin(at) - toMin(S.slot) >= RUT_WAIT_MAX || toMin(at) >= toMin('15:55')) throw new Error(`No RUT price in ONE from ${S.slot} to ${at} (O/H/L/Last 0.00).`);
-      await timeKeys('f4', 1); const st = await status(); if (st.date !== day) throw new Error(`+5 min changed the date to ${st.date}.`);
+      if (toMin(at) - toMin(S.slot) >= RUT_WAIT_MAX || toMin(at) > toMin('15:25')) throw new Error(`No RUT price in ONE from ${S.slot} to ${at} (O/H/L/Last 0.00).`);
+      await timeKeys('shift_f4', 1); const st = await status(); if (st.date !== day) throw new Error(`+30 min changed the date to ${st.date}.`);
       at = st.time; f = await now(); spot = readSpotStrict(f, x.pc);
     }
     log(`RUT price shows at ${at} (planned ${S.slot}): slot read at ${at}`, 'bad');

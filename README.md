@@ -14,7 +14,7 @@ Private tool, personal use only. Duplicated from SPY Backtests (CLAUDE_SPY_CALEN
   - the 5-minute bar of the week's HIGH and of the week's LOW (`lib/rut_hilo_5m.json`)
   - slots on the same day + time are read once (e.g. `entry+hi`)
 - **Expiries:** only end-of-week expiries (the PM-settled weekly) with 0–35 DTE. If ONE shows the same expiry twice: strike counts within 10 % -> the chain with the tighter bid/ask spreads (median), else the one with more strikes (Thomas 2026-12-01).
-- **No RUT price (O/H/L/Last 0.00):** ONE sometimes has no price at a time and shows it later that day. The run steps +5 min until a price shows (max 90 min, not past 15:55) and reads the slot there; the note says "read at HH:MM".
+- **No RUT price (O/H/L/Last 0.00):** ONE sometimes has no price at a time and shows it later that day. The run steps +30 min until a price shows (max 90 min, not past 15:55) and reads the slot there; the note says "read at HH:MM".
 - **Delta:** ONE shows delta in percent (99.99), so the end condition |delta| < 0.5 means 0.5 %.
 - **Strikes:** from just above ATM down until, in every wanted expiry, two strikes ≥ 3 % OTM show bid 0.00 or |delta| < 0.5 (ONE's delta in %); never below RUT −35 %.
 - **Stored:** `rut_put_auto` (one_date, slot, expiry, strike, bid, ask, delta, rut). Nothing else is written by the run.
