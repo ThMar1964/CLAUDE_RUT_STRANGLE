@@ -881,7 +881,7 @@ async function captureRutSlot(x) {
   for (const e of [...seen].sort()) { const k = [...(got.get(e) || [])].sort((a, b) => a - b);
     if (k.length < 5) { probs.push(`${e}: only ${k.length} strikes`); continue; }
     if (k[k.length - 1] < Math.floor(spot / 5) * 5 - 10) probs.push(`${e}: ends at ${k[k.length - 1]} (below ATM)`);
-    for (let i = 1; i < k.length; i++) if (k[i - 1] >= spot * 0.9 && k[i] - k[i - 1] > 25) {   // deep strikes can be 100-200 apart (Thomas): gaps only checked within 10 % below RUT ($5 strikes)
+    for (let i = 1; i < k.length; i++) if (k[i - 1] >= spot * 0.9 && k[i] <= spot * 1.1 && k[i] - k[i - 1] > 25) {   // deep strikes can be 100-200 apart (Thomas): gaps only checked within 10 % below RUT ($5 strikes)
       gaps.push(`${e} ${k[i - 1]}–${k[i]}`); break; } }
   const note = `${S.slot} ${x.kinds} · RUT ${spot}${late} · ` + [...seen].sort().map(e => `${e}: ${(got.get(e) || new Set()).size} (${Math.min(...(got.get(e) || [0]))}…)`).join(', ')
     + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (S.amPm.length ? ` | two chains (spread rule): ${[...new Set(S.amPm)].join(', ')}` : '');
