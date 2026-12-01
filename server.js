@@ -945,7 +945,7 @@ routes['GET /api/lprun-status'] = q => {
 // in our plan (403). SPY rules kept: a high/low in the 09:30 / 15:55 bar is read at 09:35 / 15:50; half days end at 12:55
 // (read at 12:50). A week's hi / lo slots are listed only once the whole week is allowed (its last day <= newest allowed).
 // Expiries per slot: only end-of-week expiries (last trading day of each week = the PM-settled weekly RUTW) with 0–35 DTE.
-// Strikes: from ATM down until the bid is 0.00 or |delta| < 0.5, never below RUT −35 % (the client decides per screen).
+// Strikes: from ATM+10 down to the lowest strike ONE lists (v0.3.0; the client sweeps).
 // OWN tables rut_put_auto*: nothing else is written by this run.
 db.exec(`CREATE TABLE IF NOT EXISTS rut_put_auto (one_date TEXT NOT NULL, slot TEXT NOT NULL, expiry TEXT NOT NULL, strike TEXT NOT NULL,
   bid TEXT, ask TEXT, delta TEXT, rut TEXT, created_at TEXT, PRIMARY KEY (one_date, slot, expiry, strike));

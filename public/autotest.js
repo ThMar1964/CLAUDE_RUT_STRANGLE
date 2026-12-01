@@ -811,9 +811,9 @@ async function captureLeapsDay(x) {
 // One slot = one day + time (entry Wednesday, last trading day, week-high bar, week-low bar; from the server). ONE on its
 // PUT screen with the RUT puts frames (bid, ask, delta). Expiries: only the end-of-week ones with 0–35 DTE (server list).
 // Strikes (Thomas, option C′): from just above ATM down until, in every wanted expiry, two stored strikes at least 3 % out
-// of the money show bid 0.00 or |delta| < 0.5 (delta as ONE shows it, in %); never below RUT −35 %. The 3 % guard keeps a
+// (v0.3.0: superseded - every put down to the lowest strike ONE lists, see captureRutSlot.) The 3 % guard kept a
 // misread near the money from ending the sweep early.
-const RUT_DOWN = 0.35, RUT_END_OTM = 0.97, RUT_WAIT_MAX = 90;   // RUT_WAIT_MAX: minutes to step forward when ONE has no RUT price
+   // RUT_WAIT_MAX: minutes to step forward when ONE has no RUT price
 let RUTNEED = null;
 const rutWant = e => !!RUTNEED && RUTNEED.has(e);
 async function tickerCheck(f) {
@@ -827,14 +827,14 @@ async function captureRutSlot(x) {
   const day = x.d; S.slot = x.slot || '09:45'; S.amPm = []; await gotoDate(day); await fixTime(S.slot);
   let f = await now(); await tickerCheck(f);
   // v0.2.0 (Thomas 2026-12-01): ONE sometimes has no RUT price (O/H/L/Last 0.00) at a time and shows it later that day,
-  // no fixed rule. Then +30 min (Shift+F4; v0.2.2 Thomas: the planned time is lost anyway) until a price shows, at most
-  // RUT_WAIT_MAX minutes and not past 15:25 (the next step must stay inside the day). The whole slot
+  // no fixed rule. Then +30 min (Shift+F4; v0.2.2 Thomas: the planned time is lost anyway) until a price shows, as often
+  // as needed (Thomas 2026-12-01), only the day end stops it: no jump after 15:25 (it would leave the day). The whole slot
   // is read at that later time (options included); the slot key stays the planned time, the note says where it was read.
   let spot = readSpotStrict(f, x.pc), at = S.slot;
   if (spot === 0) {
     log(`no RUT price at ${S.slot} (0.00): stepping +30 min until one shows`, 'bad'); await focusChain();
     while (spot === 0) {
-      if (toMin(at) - toMin(S.slot) >= RUT_WAIT_MAX || toMin(at) > toMin('15:25')) throw new Error(`No RUT price in ONE from ${S.slot} to ${at} (O/H/L/Last 0.00).`);
+      if (toMin(at) > toMin('15:25')) throw new Error(`No RUT price in ONE from ${S.slot} to ${at} (O/H/L/Last 0.00).`);
       await timeKeys('shift_f4', 1); const st = await status(); if (st.date !== day) throw new Error(`+30 min changed the date to ${st.date}.`);
       at = st.time; f = await now(); spot = readSpotStrict(f, x.pc);
     }
@@ -843,15 +843,12 @@ async function captureRutSlot(x) {
   S.spot = spot; const late = at !== S.slot ? ` · read at ${at} (no RUT price at ${S.slot})` : '';
   const exps = (x.exps || []).filter(e => e >= day).sort(); if (!exps.length) throw new Error('No end-of-week expiry with 0–35 DTE (server list empty).');
   RUTNEED = new Set(exps);
-  const floor = Math.floor(spot * (1 - RUT_DOWN) / 5) * 5, hi = Math.ceil(spot / 5) * 5 + 10, endK = spot * RUT_END_OTM;
-  log(`RUT ${spot} at ${S.slot} (${x.slotWhy || x.kinds}): puts from ${hi} down to bid 0.00 / |delta| < 0.5 (floor ${floor}); expiries ${exps.join(', ')}`);
-  const got = new Map(), endHits = new Map(); let saved = 0; const seen = new Set();
-  const lowDelta = new Map(), lowK = new Map();
+  // v0.3.0 (Thomas 2026-12-01): every put from ATM+10 down to the LOWEST strike ONE lists; no delta / bid end, no floor.
+  const hi = Math.ceil(spot / 5) * 5 + 10;
+  log(`RUT ${spot} at ${S.slot} (${x.slotWhy || x.kinds}): puts from ${hi} down to the lowest strike in ONE; expiries ${exps.join(', ')}`);
+  const got = new Map(); let saved = 0; const seen = new Set();
   const add = r => { saved += r.saved; r.rows.forEach(q => { (got.get(q.expiry) || got.set(q.expiry, new Set()).get(q.expiry)).add(+q.strike);
-    if (!lowK.has(q.expiry) || +q.strike < lowK.get(q.expiry)) { lowK.set(q.expiry, +q.strike); lowDelta.set(q.expiry, q.delta || ''); }
-    if (+q.strike <= endK && (Number(q.bid) === 0 || (q.delta != null && q.delta !== '' && Math.abs(+q.delta) < 0.5))) endHits.set(q.expiry, (endHits.get(q.expiry) || 0) + 1); }); };
-  const ended = e => (endHits.get(e) || 0) >= 2;
-  const stop = r => { const on = r.expiries.filter(rutWant); return on.length > 0 && on.every(ended); };
+  }); };
   await focusChain(); f = await now(); let ch = await readChains(f, day);
   // ONE keeps the chain position of the day before: first page LEFT until the first wanted expiry can be on screen
   { const ds = ch.map(c => c.date).filter(Boolean).sort();
@@ -873,22 +870,20 @@ async function captureRutSlot(x) {
     const ds = ch.map(c => c.date).filter(Boolean).sort(); if (!ds.length) throw new Error('No chain label read.');
     log('chains: ' + ch.map(c => c.date || `"${c.text}"`).join(' | '));
     const lp = ds.filter(d => rutWant(d) && !seen.has(d));
-    if (lp.length) { log(`page ${page + 1}: ${lp.join(', ')}`); lp.forEach(d => seen.add(d)); await sweepRange(day, floor, hi, add, stop); }
+    if (lp.length) { log(`page ${page + 1}: ${lp.join(', ')}`); lp.forEach(d => seen.add(d)); await sweepRange(day, 0, hi, add); }
     if (exps.every(e => seen.has(e)) || ds[0] > exps[exps.length - 1]) break;
     const before = ds.join(); f = (await chainKey('ctrl_right', day, before)).frame; ch = await readChains(f, day);
     if (ch.map(c => c.date).filter(Boolean).sort().join() === before) break;   // end of the list
   }
-  const absent = exps.filter(e => !seen.has(e)), probs = [], gaps = [], lowEnd = [];
+  const absent = exps.filter(e => !seen.has(e)), probs = [], gaps = [];
   if (!seen.size) throw new Error(`None of the expiries ${exps.join(', ')} found in ONE.`);
   for (const e of [...seen].sort()) { const k = [...(got.get(e) || [])].sort((a, b) => a - b);
     if (k.length < 5) { probs.push(`${e}: only ${k.length} strikes`); continue; }
     if (k[k.length - 1] < Math.floor(spot / 5) * 5 - 10) probs.push(`${e}: ends at ${k[k.length - 1]} (below ATM)`);
-    // v0.2.1 (Thomas 2026-12-01): ONE often lists no strike far enough down (lowest strike still delta 4+). That is the
-    // market, not a read error: noted, never a failure. The sweep only ends early when every wanted expiry hit the end.
-    if (!ended(e) && k[0] > floor + 10) lowEnd.push(`${e}: lowest strike ${k[0]}${lowDelta.get(e) ? ' (delta ' + lowDelta.get(e) + ')' : ''}`);
-    for (let i = 1; i < k.length; i++) if (k[i] - k[i - 1] > 25) { gaps.push(`${e} ${k[i - 1]}–${k[i]}`); break; } }
-  const note = `${S.slot} ${x.kinds} · RUT ${spot}${late} · ` + [...seen].sort().map(e => `${e}: ${(got.get(e) || new Set()).size}${ended(e) ? '' : ' (no end)'}`).join(', ')
-    + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (lowEnd.length ? ` | ONE has no lower strikes: ${lowEnd.join(', ')}` : '') + (S.amPm.length ? ` | two chains (spread rule): ${[...new Set(S.amPm)].join(', ')}` : '');
+    for (let i = 1; i < k.length; i++) if (k[i - 1] >= spot * 0.8 && k[i] - k[i - 1] > 25) {   // deep strikes are 25-50 apart: gaps only checked within 20 % of RUT
+      gaps.push(`${e} ${k[i - 1]}–${k[i]}`); break; } }
+  const note = `${S.slot} ${x.kinds} · RUT ${spot}${late} · ` + [...seen].sort().map(e => `${e}: ${(got.get(e) || new Set()).size} (${Math.min(...(got.get(e) || [0]))}…)`).join(', ')
+    + (absent.length ? ` | not in ONE: ${absent.join(', ')}` : '') + (gaps.length ? ` | gaps: ${gaps.join(', ')}` : '') + (S.amPm.length ? ` | two chains (spread rule): ${[...new Set(S.amPm)].join(', ')}` : '');
   log(`${day} ${S.slot} ${probs.length ? 'done with gaps' : 'done'}: ${saved} prices; ${note}`, probs.length ? 'bad' : 'ok');
   return { saved, note, problem: probs.join('; ') };
 }
@@ -1015,7 +1010,7 @@ $('rMode').onchange = async () => { if (S.busy) { $('rMode').value = S.mode; ret
   S.zones = isPut() ? S.zonesLeaps : S.zonesCall;   // LEAPS / RUT run reads the PUT screen with its own LEAPS frames
   renderChips(); wkShow();   // clean-screen chip follows the screen type
   $('runModeHint').textContent = RUN_HINT[S.mode]; try { await runStatus(); presetRange(); } catch (e) { $('runInfo').textContent = 'Capture run not available: ' + e.message; } };
-const RUN_HINT = { rut: 'Per Mon–Fri week: the entry Wednesday 09:45 (Thursday if Wednesday is closed), the last trading day 09:45, and the 5-minute bars of the week HIGH and the week LOW (times from IWM bars). ONE on its PUT screen; only end-of-week expiries with 0–35 DTE; strikes from ATM down until bid 0.00 or |delta| < 0.5 (never below RUT −35 %); bid / ask / delta. Stored in rut_put_auto only.',
+const RUN_HINT = { rut: 'Per Mon–Fri week: the entry Wednesday 09:45 (Thursday if Wednesday is closed), the last trading day 09:45, and the 5-minute bars of the week HIGH and the week LOW (times from IWM bars). ONE on its PUT screen; only end-of-week expiries with 0–35 DTE; strikes from ATM+10 down to the lowest strike ONE lists; bid / ask / delta. Stored in rut_put_auto only.',
   month: 'Per day: 09:45 EST, every monthly with 1–65 days left (weeklies on the same screens too), strikes SPY −5 % … SPY +8–20 % (by VIX). Stored in call_auto.',
   leaps: 'Per trading day, at the time of SPY\'s 5-minute high bar (first day 09:45): ONE on its PUT screen, every put expiry with 300+ days left, strikes SPY −45 % … ATM, bid / ask / delta (frames: Frames → LEAPS puts). Stored in leaps_auto only.',
   week: 'Per week: its last trading day (Friday, Thursday before a holiday), 09:45 EST: the end-of-week expiries 0–4 weeks out, strikes SPY −5 % … +5 %; on a monthly expiry day also the next two monthlies (Friday roll). Stored in weekly_auto only: hand-checked prices and call_auto are never touched.' };
