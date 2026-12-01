@@ -813,7 +813,7 @@ async function captureLeapsDay(x) {
 // Strikes (Thomas, option C′): from just above ATM down until, in every wanted expiry, two stored strikes at least 3 % out
 // (v0.3.0: superseded - every put down to the lowest strike ONE lists, see captureRutSlot.) The 3 % guard kept a
 // misread near the money from ending the sweep early.
-   // RUT_WAIT_MAX: minutes to step forward when ONE has no RUT price
+
 let RUTNEED = null;
 const rutWant = e => !!RUTNEED && RUTNEED.has(e);
 async function tickerCheck(f) {
@@ -834,7 +834,8 @@ async function captureRutSlot(x) {
   if (spot === 0) {
     log(`no RUT price at ${S.slot} (0.00): stepping +30 min until one shows`, 'bad'); await focusChain();
     while (spot === 0) {
-      if (toMin(at) > toMin('15:25')) throw new Error(`No RUT price in ONE from ${S.slot} to ${at} (O/H/L/Last 0.00).`);
+      if (toMin(at) > toMin('15:25')) { const note = `${S.slot} ${x.kinds} · no RUT price in ONE from ${S.slot} to ${at}: this day has no prices`;   // Thomas: day end -> no prices, done (not a failure)
+        log(`${day} ${S.slot}: ${note}`, 'bad'); return { saved: 0, note, problem: '' }; }
       await timeKeys('shift_f4', 1); const st = await status(); if (st.date !== day) throw new Error(`+30 min changed the date to ${st.date}.`);
       at = st.time; f = await now(); spot = readSpotStrict(f, x.pc);
     }
